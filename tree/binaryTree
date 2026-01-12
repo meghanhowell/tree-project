@@ -1,0 +1,179 @@
+/** BinaryTreeNode: node for a general tree. */
+
+class BinaryTreeNode {
+  constructor(val, left = null, right = null) {
+    this.val = val;
+    this.left = left;
+    this.right = right;
+  }
+}
+
+class BinaryTree {
+  constructor(root = null) {
+    this.root = root;
+  }
+
+  /** minDepth(): return the minimum depth of the tree -- that is,
+   * the length of the shortest path from the root to a leaf. */
+  minDepth() {
+    if (!this.root) return 0;
+
+    function minDepthHelper(node) {
+      if (!node.left && !node.right) return 1;
+      let leftDepth = node.left ? minDepthHelper(node.left) : Infinity;
+      let rightDepth = node.right ? minDepthHelper(node.right) : Infinity;
+      return 1 + Math.min(leftDepth, rightDepth);
+    }
+
+    return minDepthHelper(this.root);
+  }
+
+  /** maxDepth(): return the maximum depth of the tree -- that is,
+   * the length of the longest path from the root to a leaf. */
+  maxDepth() {
+    if (!this.root) return 0;
+
+    function maxDepthHelper(node) {
+      if (!node.left && !node.right) return 1;
+      let leftDepth = node.left ? maxDepthHelper(node.left) : 0;
+      let rightDepth = node.right ? maxDepthHelper(node.right) : 0;
+      return 1 + Math.max(leftDepth, rightDepth);
+    }
+
+    return maxDepthHelper(this.root);
+  }
+
+  /** maxSum(): return the maximum sum you can obtain by traveling along a path in the tree.
+   * The path doesn't need to start at the root, but you can't visit a node more than once. */
+  maxSum() {
+    // Initialize maxSum to the smallest possible number, not a string.
+    let maxSum = Number.MIN_SAFE_INTEGER;
+
+    function maxSumHelper(node) {
+      if (!node) return 0;
+
+      let leftSum = Math.max(0, maxSumHelper(node.left));
+      let rightSum = Math.max(0, maxSumHelper(node.right));
+      
+      // Update the global maximum path sum found so far
+      maxSum = Math.max(maxSum, node.val + leftSum + rightSum);
+
+      // Return the maximum branch path sum (for the parent node's calculation)
+      return node.val + Math.max(leftSum, rightSum);
+    }
+    
+    maxSumHelper(this.root);
+    // The top-level function must return the calculated maxSum
+    return maxSum;
+  }
+
+  /** nextLarger(lowerBound): return the smallest value in the tree
+   * which is larger than lowerBound. Return null if no such value exists. */
+  nextLarger(lowerBound) {
+    if (!this.root) return null;
+    let nextLarger = null;
+
+    function nextLargerHelper(node) {
+      if (node.val > lowerBound) {
+        if (nextLarger === null || node.val < nextLarger) {
+          nextLarger = node.val;
+        }
+      }
+      if (node.left) nextLargerHelper(node.left);
+      if (node.right) nextLargerHelper(node.right);
+    }
+
+    nextLargerHelper(this.root);
+    return nextLarger;
+  }
+
+  /** Further study!
+   * areCousins(node1, node2): determine whether two nodes are cousins
+   * (i.e. are at the same level * but have different parents. ) */
+  areCousins(node1, node2) {
+    if (!this.root) return false;
+
+    function findDepthAndParent(node, target, depth, parent) {
+      if (!node) return null;
+      if (node === target) return { depth, parent };
+      const left = findDepthAndParent(node.left, target, depth + 1, node);
+      const right = findDepthAndParent(node.right, target, depth + 1, node);
+      return left || right;
+    }
+
+    const node1Info = findDepthAndParent(this.root, node1, 0, null);
+    const node2Info = findDepthAndParent(this.root, node2, 0, null);
+
+    if (!node1Info || !node2Info) return false;
+
+    return node1Info.depth === node2Info.depth && node1Info.parent !== node2Info.parent;
+  }
+
+  /** Further study!
+   * serialize(tree): serialize the BinaryTree object tree into a string. */
+  static serialize(tree) {
+    const values = [];
+
+    function traverse(node) {
+      if (!node) {
+        values.push(null);
+        return;
+      }
+      values.push(node.val);
+      traverse(node.left);
+      traverse(node.right);
+    }
+    
+    // Call traverse on the root of the provided tree object
+    traverse(tree ? tree.root : null);
+    return JSON.stringify(values);
+  }
+
+  /** Further study!
+   * deserialize(stringTree): deserialize stringTree into a BinaryTree object. */
+  static deserialize(stringTree) {
+    if (!stringTree) return null;
+    const values = JSON.parse(stringTree);
+
+    // Helper function needs to be defined inside the method scope to access 'values'
+    function build() {
+      if (values.length === 0) return null;
+      const currentValue = values.shift();
+      if (currentValue === null) return null;
+      const left = build();
+      const right = build();
+      return new BinaryTreeNode(currentValue, left, right);
+    }
+    
+    const tree = new BinaryTree();
+    tree.root = build(); // build() is now in scope
+    return tree; // The top-level function must return the tree
+  }
+
+  /** Further study!
+   * lowestCommonAncestor(node1, node2): find the lowest common ancestor
+   * of two nodes in a binary tree. */
+  lowestCommonAncestor(node1, node2) {
+    if (!this.root) return null;
+
+    function lcaHelper(node) {
+      if (!node) return null;
+      // If either node is found, return it immediately
+      if (node === node1 || node === node2) return node;
+
+      const left = lcaHelper(node.left);
+      const right = lcaHelper(node.right);
+
+      // If both left and right return a node, the current node is the LCA
+      if (left && right) return node;
+
+      // Otherwise, return whichever side had the descendant (or null if neither did)
+      return left || right;
+    }
+    
+    // The top-level function must return the result of the helper function
+    return lcaHelper(this.root);
+  }
+}
+
+module.exports = { BinaryTree, BinaryTreeNode };

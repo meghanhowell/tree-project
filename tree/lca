@@ -1,0 +1,53 @@
+const root = new BinaryTreeNode(3);
+const tree = new BinaryTree(root);
+
+
+/* build left subtree */
+
+const left = new BinaryTreeNode(5);
+root.left = left;
+
+const leftLeft = new BinaryTreeNode(6);
+left.left = leftLeft;
+
+const leftRight = new BinaryTreeNode(2);
+left.right = leftRight;
+
+const leftRightLeft = new BinaryTreeNode(7);
+leftRight.left = leftRightLeft;
+
+const leftRightRight = new BinaryTreeNode(4);
+leftRight.right = leftRightRight;
+
+
+/* build right subtree */
+
+const right = new BinaryTreeNode(1);
+root.right = right;
+
+const rightLeft = new BinaryTreeNode(0);
+right.left = rightLeft;
+
+const rightRight = new BinaryTreeNode(8);
+right.right = rightRight;
+
+/* test examples */
+
+// root = 3, p = 5, q = 1
+expect(tree.lowestCommonAncestor(root, left, right)).toBe(root);
+// --> root (3) is the LCA
+
+
+// root = 3, p = 2, q = 7
+expect(tree.lowestCommonAncestor(leftRight, leftRightLeft)).toBe(leftRight);
+// --> leftRight (2) is the LCA
+
+
+// root = 3, p = 7, q = 6
+expect(tree.lowestCommonAncestor(leftRightLeft, leftLeft)).toBe(left);
+// --> left (5) is the LCA
+
+
+// root = 3, p = 8, q = 0
+expect(tree.lowestCommonAncestor(rightLeft, rightRight)).toBe(right);
+// --> right (1) is the LCA
